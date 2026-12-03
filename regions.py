@@ -3,34 +3,8 @@
 #LIBRARIES -> the goal is to use only these
 import re #, math, sys, os
 
-def fastawrite(filename, headers, sequences):
-    """Expects a filename, a list of headers and list of sequences. Writes a fasta file."""
-
-    # First some checks and cleaning.
-    if len(headers) != len(sequences):
-        raise ValueError("Number of headers do not match the number of sequences")
-    
-    # Make sure headers are wellformed
-    for i in range(len(headers)):
-        headers[i] = headers[i].strip()
-
-        if not headers[i].startswith('>'):
-            headers[i] = '>' + headers[i]
-
-    # Make sure sequences are wellformed
-    for i in range(len(sequences)):
-        sequences[i] = ''.join(sequences[i].split())
-
-    # Ready, now write, no error check on purpose
-    outfile = open(filename, "w")
-    for i in range(len(headers)):
-        print(headers[i], file=outfile)
-
-        for j in range(0, len(sequences[i]), 60):
-            print(sequences[i][j:j+60], file=outfile)
-            
-    outfile.close()
-
+#what to improve
+#fix variable naming
 
 def multiregions(filenamein: str, filenameout: str, species: str)-> None:
     """Filter a UniProt file writing in FASTA format only the entries of the desired species
@@ -70,6 +44,8 @@ def multiregions(filenamein: str, filenameout: str, species: str)-> None:
                     if match:
                         entry_id = match.group(1) 
                     else:
+                        infile.close()
+                        outfile.close()
                         raise ValueError("Error in file: Entry without valid ID")
 
                 elif line.startswith("OS"):
@@ -139,4 +115,4 @@ def multiregions(filenamein: str, filenameout: str, species: str)-> None:
     except FileNotFoundError as err:
         raise FileNotFoundError(f"Input file not found: {filenamein}") from err
 
-multiregions("uniprot_sprot.dat", "megatest2.txt", "Mus musculus")
+#multiregions("uniprot_sprot.dat", "megatest2.txt", "Mus musculus")
