@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 
 #LIBRARIES -> the goal is to use only these
-import sys, math
+import sys, math #, re, os
 
 #what to improve:
 #besides writing the location of the sliding window, also write the sequence (e.g: 10 - 21 (ATGGCGCTAGAC): 5.91975107932112)
-#fix OS errors (filenotfound) 
+#fix OS errors (filenotfound) -> use with (...) as
 
 
 def matrixparsing(filename: str) -> dict:
@@ -245,4 +245,4 @@ def filelikelihood(matrixfilename: str,
 
     outfile.close()
 
-filelikelihood("transfac_M00302.txt", "transfac.fsa", "test.txt", 0.31, 0.1)
+#filelikelihood("transfac_M00302.txt", "transfac.fsa", "test.txt", 0.31, 0.1)
