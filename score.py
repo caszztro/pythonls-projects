@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
 
-#LIBRARIES
-import sys
+#LIBRARIES -> the goal is to use only these
+import sys, math
 
-#input is:
-#fasta file
-#transfac matrix table
-# "a" prior
-#score threshold
+#what to improve:
+#besides writing the location of the sliding window, also write the sequence (e.g: 10 - 21 (ATGGCGCTAGAC): 5.91975107932112)
+#fix OS errors (filenotfound)
 
-def matrixparsing(filename:str) -> dict:
-    """Given an input TRANSFAC file, returns a dictionary where 
-    the keys correspond to the position and the values the base counts in A C G T order"""
+
+def matrixparsing(filename: str) -> dict:
+    """Computation of position matrix from a TRANSFAC file.
+
+    Args:
+        filename: Name or path of TRANSFAC format file.
+
+    Returns:
+        Dictionary mapping base counts in A-C-G-T order for all 
+        positions in the matrix
+
+    Raises:
+        ValueError: If file is not TRANSFAC or has been corrupted.
+    """
     try:
         infile = open(filename, "r")
 
@@ -25,38 +34,215 @@ def matrixparsing(filename:str) -> dict:
     i = 0
 
     for line in infile:
+        #starting line
         if line.startswith("PO"):
             inMatrix = True
-        #no more needed info from here
+        #ending line
         elif line.startswith("XX"):
             inMatrix = False
         elif inMatrix:
             vals = line.strip().split()
+            #adds only the numbers in float format
             matrix[i] = [int(val) for val in vals[1:5] if val.strip() != ""]
             i += 1
 
     infile.close()
 
+    if len(matrix) == 0:
+        raise ValueError("Not a TRANSFAC file or has been corrupted.")
+
     return matrix
 
+def logmatrix(matrix: dict, prior: float, pseudo: bool = False, normalized: bool = False) -> None:
+    """Construct a log matrix from a position count matrix in place.
 
-def pseudomatrix(matrix:dict, prior:float) -> None:
-    """Given a prior and a matrix, adds the prior to the matrix"""
+    Args:
+        matrix: Dictionary mapping positions to base count lists (A, C, G, T).
+        prior: Pseudocount prior for base 'A' as a float strictly between 0
+            and 0.5.
+        pseudo: If True, stop after adding pseudocounts without normalizing
+            or taking logs.
+        normalized: If True, stop after normalizing rows without taking logs.
 
+    Raises:
+        ValueError: If the prior is not in the range.
+    """
     if prior <= 0 or prior >= 0.5:
         raise ValueError("The prior must be between 0 and 0.5 (not included)")
 
+    #for A C G T
     priorlist = [prior, prior, 0.5 - prior, 0.5 - prior]
 
+    rowsums = list()
+    rowsum = 0
+
+    #for the pseudocount matrix, sums are as preparation for the normalized matrix
     for position in matrix.values():
         for j in range(len(priorlist)):
             position[j] += priorlist[j]
+            rowsum += position[j]
+        rowsums.append(rowsum)
+        rowsum = 0
+
+    #if only pseudocounts matrix is needed
+    if pseudo:
+        return 
+
+    #building the normalized matrix
+    #loops both the matrix and the row sums list
+    for position, i in zip(matrix.values(), range(len(rowsums))):
+        #loops through the row
+        for j in range(len(priorlist)):
+            #makes the % of each position (position/rowsum)
+            position[j] /= rowsums[i]    
+
+    #if only the normalized matrix is needed
+    if normalized:
+        return
+
+    #building the log matrix
+    for position in matrix.values():
+        for j in range(len(priorlist)):
+            position[j] = math.log2(position[j]/priorlist[j])
+
+def fastaread(filename: str) -> tuple[list, list]:
+    """Reads a fasta file by given filename and returns a list with headers and a list with sequences.
+    
+    Args:
+        filename: Name or path of FASTA format file.
+
+    Returns:
+        List of all headers and list of all sequences
+
+    Raises:
+        ValueError: If the length of the sequence and header lists don't match.
+    """
+    headers = []
+    sequences = []
+
+    # Open the file
+    infile = open(filename, 'r')
+
+    for line in infile:    
+        if line.startswith('>'):
+            headers.append(line.rstrip())
+            sequences.append('')
+
+        elif len(sequences) == 0:
+            continue        # ignore leading non header in file
+
+        else:
+            sequences[-1] += ''.join(line.split())
+
+    infile.close()
+
+    if len(headers) != len(sequences):
+        raise ValueError("There's an error in the file, number of headers and sequences don't match")
+
+    return headers, sequences
 
 
-testmatrix = matrixparsing("transfac_M00302.txt")
-pseudomatrix(testmatrix, 0.19)
-print(testmatrix)
+def seqlikelihood(matrix: dict, sequence: str, threshold: float) -> dict:
+    """Score sliding windows of a sequence against a position matrix and
+    return window ranges exceeding a threshold.
+
+    Args:
+        matrix: Dictionary mapping position keys to 4-element score lists
+            ordered by bases A, C, G, and T.
+        sequence: Nucleotide sequence to scan with a window of length
+            equal to or larger than len(matrix).
+        threshold: Minimum window score required to include the window in
+            the returned dictionary.
+
+    Returns:
+        Dictionary mapping "start - end" window ranges to their summed
+        scores for windows where score > threshold.
+
+    Raises:
+        ValueError: If sequence is shorter than len(matrix) or contains
+            any character outside A, C, G, and T.
+    """
+
+    if len(sequence) < len(matrix):
+        raise ValueError("The sequence must be at least the same length as the matrix's height")
+
+    bases = {"A": 0,
+             "C": 1,
+             "G": 2,
+             "T": 3}
+
+    #the sliding window can't go over the end - last position covers all the final bases
+    maxpositions = len(sequence) - len(matrix) + 1
+    likely = dict()
+
+    s = 0
+    for i in range(0, maxpositions):
+        #sliding window 
+        windowscore = 0
+        for position, j in zip(matrix.keys(), range(s, s + len(matrix))):
+            if sequence[j] not in bases:
+                raise ValueError("There's a problem in your FASTA file. Unknown base has been found.")
+
+            windowscore += matrix[position][bases[sequence[j]]]
+
+        if windowscore > threshold:
+            likely[f"{s+1} - {s+len(matrix)}"] = windowscore
+
+        s += 1
+
+    return likely
 
 
-def normalizematrix(matrix):
-    pass
+def filelikelihood(matrixfilename: str, 
+                   sequencefilename: str, 
+                   filenameout: str, 
+                   prior: float, 
+                   threshold: float, 
+                   pseudo: bool = False, 
+                   normalized : bool = False,
+                ) -> None:
+    """Compute sliding-window sequence scores from a matrix and FASTA file
+    and write the results to an output file.
+
+    Args:
+        matrixfilename: Path to the input position matrix file.
+        sequencefilename: Path to the input FASTA sequence file.
+        filenameout: Path to the output file where results are written.
+        prior: Pseudocount prior for base 'A' as a float strictly between 0
+            and 0.5.
+        threshold: Minimum window score required to report a sequence window.
+        pseudo: If True, write the pseudocount matrix instead of scoring
+            sequences.
+        normalized: If True, write the normalized probability matrix instead
+            of scoring sequences.
+
+    Raises:
+        ValueError: Propagated from matrix/sequence validation when priors,
+            sequence lengths, or bases are invalid.
+        OSError: Propagated if an input or output file cannot be opened or
+            written.
+    """
+
+    headers, sequences = fastaread(sequencefilename)
+    matrix = matrixparsing(matrixfilename)
+    logmatrix(matrix, prior=prior, pseudo=pseudo, normalized=normalized)
+
+    outfile = open(filenameout, "w")
+
+    if pseudo or normalized:
+        outfile.write("A    C   G   T\n")
+        for position in matrix.values():
+            line = "\t".join(str(val) for val in position)
+            outfile.write(f"{line}\n")
+        outfile.close()
+        return    
+
+    for i in range(len(sequences)):
+        likely = seqlikelihood(matrix, sequences[i], threshold)
+        outfile.write(f"{headers[i]}\n")
+        for window in likely.keys():
+            outfile.write(f"{window}: {likely[window]}\n")
+
+    outfile.close()
+
+filelikelihood("transfac_M00302.txt", "transfac.fsa", "test2.txt", 0.31, 0.1, True)
