@@ -2,9 +2,6 @@
 /test.txt
 /test2.txt
 /transfac.fsa
-<<<<<<< HEAD
-
-uniprot_sprot.*
-=======
-/uniprot_sprot.dat
->>>>>>> 4378ecb7a6ea8b4d44a7c47065d3aa227a978e52
+uniprot_sprot.dat
+uniprot_sprot.dat.gz
+*.dat*
