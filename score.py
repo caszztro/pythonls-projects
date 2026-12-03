@@ -5,7 +5,7 @@ import sys, math
 
 #what to improve:
 #besides writing the location of the sliding window, also write the sequence (e.g: 10 - 21 (ATGGCGCTAGAC): 5.91975107932112)
-#fix OS errors (filenotfound)
+#fix OS errors (filenotfound) 
 
 
 def matrixparsing(filename: str) -> dict:
