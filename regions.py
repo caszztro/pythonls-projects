@@ -5,6 +5,8 @@ import re #, math, sys, os
 
 #what to improve
 #fix variable naming
+#add cell locations 
+#add more information to the header
 
 def multiregions(filenamein: str, filenameout: str, species: str)-> None:
     """Filter a UniProt file writing in FASTA format only the entries of the desired species
@@ -46,7 +48,7 @@ def multiregions(filenamein: str, filenameout: str, species: str)-> None:
                     else:
                         infile.close()
                         outfile.close()
-                        raise ValueError("Error in file: Entry without valid ID")
+                        raise ValueError("Error in file: There is at least one entry without valid ID")
 
                 elif line.startswith("OS"):
                     #searches for a match of the desired species in the OS line
@@ -65,8 +67,8 @@ def multiregions(filenamein: str, filenameout: str, species: str)-> None:
                         countList.extend(lineFindings)
 
                 #marks the end of the desired cc lines
-                #if the line is another CC -!- line or if it's just not a CC line basically
-                elif not skip and inCC and (line.startswith("CC   -!- ") or not line.startswith("CC   ")):
+                #if the line is another CC -!- line, if it's just not a CC line or has the "Note =" part basically
+                elif not skip and inCC and (line.startswith("CC   -!- ") or not line.startswith("CC   ") or re.search("Note=",line)):
 
                     inCC = False
                     if len(countList) <= 1:
@@ -87,7 +89,7 @@ def multiregions(filenamein: str, filenameout: str, species: str)-> None:
                     if len(sequence) != numAa:
                         infile.close()
                         outfile.close()
-                        raise ValueError(f"Error in {entry_id}: got {len(sequence)} aa, expected {numAa}")
+                        raise ValueError(f"Error in {entry_id}: got {len(sequence)} aa, expected {numAa} aa")
 
                     outfile.write(f">{entry_id}\n")
                     #writing in chunks of 60 bases

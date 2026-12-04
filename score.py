@@ -25,7 +25,7 @@ def matrixparsing(filename: str) -> dict:
         infile = open(filename, "r")
 
     except FileNotFoundError:
-        print("File doesn't exist")
+        print("Error in file: There is at least one entry without valid ID")
         sys.exit(1)
 
     #setting the vars
@@ -49,7 +49,7 @@ def matrixparsing(filename: str) -> dict:
     infile.close()
 
     if len(matrix) == 0:
-        raise ValueError("Not a TRANSFAC file or has been corrupted.")
+        raise ValueError("Error in the file: Not a TRANSFAC file or has been corrupted.")
 
     return matrix
 
@@ -68,7 +68,7 @@ def logmatrix(matrix: dict, prior: float, pseudo: bool = False, normalized: bool
         ValueError: If the prior is not in the range.
     """
     if prior <= 0 or prior >= 0.5:
-        raise ValueError("The prior must be between 0 and 0.5 (not included)")
+        raise ValueError(f"Error in the prior {prior}: The prior must be between 0 and 0.5 (not included)")
 
     #for A C G T
     priorlist = [prior, prior, 0.5 - prior, 0.5 - prior]
@@ -137,7 +137,7 @@ def fastaread(filename: str) -> tuple[list, list]:
     infile.close()
 
     if len(headers) != len(sequences):
-        raise ValueError("There's an error in the file, number of headers and sequences don't match")
+        raise ValueError("Error in the file: Number of headers and sequences don't match")
 
     return headers, sequences
 
@@ -164,7 +164,7 @@ def seqlikelihood(matrix: dict, sequence: str, threshold: float) -> dict:
     """
 
     if len(sequence) < len(matrix):
-        raise ValueError("The sequence must be at least the same length as the matrix's height")
+        raise ValueError("Error in the sequence: Must be at least of the same length as the matrix's height")
 
     bases = {"A": 0,
              "C": 1,
@@ -181,7 +181,7 @@ def seqlikelihood(matrix: dict, sequence: str, threshold: float) -> dict:
         windowscore = 0
         for position, j in zip(matrix.keys(), range(s, s + len(matrix))):
             if sequence[j] not in bases:
-                raise ValueError("There's a problem in your FASTA file. Unknown base has been found.")
+                raise ValueError("Error in the file: Unknown base has been found.")
 
             windowscore += matrix[position][bases[sequence[j]]]
 

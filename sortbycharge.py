@@ -4,16 +4,19 @@
 import re #, math, sys, os
 
 #what to improve:
-#add comments
+#make a fasta writing func to avoid repeating the same code
+#adjust with pH (this might be tough)
+#filter with metadata (e.g, top 100 most positive human proteins)
+#max protein length filter
 
-
-def mostpositive(filenamein: str, filenameout: str, amount: int = 1000) -> None:
-    """Rank UniProt entries by net charge and write the top sequences to a FASTA file.
+def sortbycharge(filenamein: str, filenameout: str, amount: int = 1000, negative: bool = False) -> None:
+    """Rank UniProt entries by positive net charge and write the top sequences to a FASTA file.
 
     Args:
         filenamein: Path to the input UniProt file.
         filenameout: Path to the output FASTA file to write.
         amount: Maximum number of highest-charge entries to write. Defaults to 1000.
+        negative: Sorts by negative charge. Defaults to false.
 
     Raises:
         FileNotFoundError: If ``filenamein`` cannot be found.
@@ -21,14 +24,13 @@ def mostpositive(filenamein: str, filenameout: str, amount: int = 1000) -> None:
             does not match the expected count from its ``SQ`` header line.
     """
     if amount < 0:
-        raise ValueError("The amount must be positive")
+        raise ValueError(f"Error in the amount {amount}: must be positive")
 
     try:
         with open(filenamein, "r") as infile:
 
             inSeq = False
             masterdict = dict()
-
 
             for line in infile:
 
@@ -40,12 +42,11 @@ def mostpositive(filenamein: str, filenameout: str, amount: int = 1000) -> None:
                         entry_id = match.group(1) 
                         masterdict[entry_id] = list()
                     else:
-                        raise ValueError("Error in file: Entry without valid ID")
+                        raise ValueError("Error in file: There is at least one entry without valid ID")
 
                 elif line.startswith("SQ "):
                     sequence = str()
                     inSeq = True
-
                     words = line.split()
                     numAa = int(words[2])       #gets the expected number of aminoacids
 
@@ -53,7 +54,7 @@ def mostpositive(filenamein: str, filenameout: str, amount: int = 1000) -> None:
                 elif line.startswith("//"):
                     inSeq = False
                     if len(sequence) != numAa:
-                        raise ValueError(f"Error in {entry_id}: got {len(sequence)} aa, expected {numAa}")
+                        raise ValueError(f"Error in {entry_id}: got {len(sequence)} aa, expected {numAa} aa")
 
                     posCount = sum(sequence.count(aa) for aa in "KRH")
                     negCount = sum(sequence.count(aa) for aa in "DE")
@@ -68,20 +69,27 @@ def mostpositive(filenamein: str, filenameout: str, amount: int = 1000) -> None:
                     
 
     except FileNotFoundError as err:
-        raise FileNotFoundError(f"Input file not found: {filenamein}") from err
+        raise FileNotFoundError(f"Error in filename: Input file not found: {filenamein}") from err
 
 
-    #sorts the ids by charge in descending order 
-    sortedIDS = sorted(masterdict.keys(), key=lambda k: masterdict[k][0], reverse=True)
+    #sorts the ids by charge
+    if negative:
+        #in ascending order, if we want the most negative
+        sortedIDS = sorted(masterdict.keys(), key=lambda k: masterdict[k][0])
+    else:
+        #in descending order, if we want the most positive
+        sortedIDS = sorted(masterdict.keys(), key=lambda k: masterdict[k][0], reverse=True)
 
     if amount < len(sortedIDS):
-        print("There are less entries than the amount input - writing all sequences")
+        print("Non-fatal error in the amount: There are less entries than the amount input - writing all sequences")
 
     with open(filenameout, "w") as outfile:
         for i in range(amount):
+            #gets the id and writes the header in the right format
             desiredID = sortedIDS[i]
             outfile.write(f">{desiredID}\tCharge:{masterdict[desiredID][0]}\n")
 
+            #writes the sequence in the right format
             sequence = masterdict[desiredID][1]
             while sequence != "":
                 outfile.write(sequence[:60] + "\n")                 
@@ -90,13 +98,14 @@ def mostpositive(filenamein: str, filenameout: str, amount: int = 1000) -> None:
 
 
 
-def mostpositivenorm(filenamein: str, filenameout: str, amount: int = 1000) -> None:
-    """Rank UniProt entries by net charge per molecular weight and write top matches to FASTA.
+def sortbychargenorm(filenamein: str, filenameout: str, amount: int = 1000, negative: bool = False) -> None:
+    """Rank UniProt entries by positive net charge per molecular weight and write top matches to FASTA.
 
     Args:
         filenamein: Path to the input UniProt flat file.
         filenameout: Path to the output FASTA file to write.
         amount: Maximum number of highest-ratio entries to write. Defaults to 1000.
+        negative: Sorts by negative charge. Defaults to false.
 
     Raises:
         FileNotFoundError: If ``filenamein`` cannot be found.
@@ -106,7 +115,7 @@ def mostpositivenorm(filenamein: str, filenameout: str, amount: int = 1000) -> N
     """
 
     if amount < 0:
-        raise ValueError("The amount must be positive")
+        raise ValueError(f"Error in the amount {amount}: must be positive")
 
     try:
         with open(filenamein, "r") as infile:
@@ -124,7 +133,7 @@ def mostpositivenorm(filenamein: str, filenameout: str, amount: int = 1000) -> N
                         entry_id = match.group(1) 
                         masterdict[entry_id] = list()
                     else:
-                        raise ValueError("Error in file: Entry without valid ID")
+                        raise ValueError("Error in file: There is at least one entry without valid ID")
 
                 elif line.startswith("SQ "):
                     sequence = str()
@@ -138,7 +147,7 @@ def mostpositivenorm(filenamein: str, filenameout: str, amount: int = 1000) -> N
                 elif line.startswith("//"):
                     inSeq = False
                     if len(sequence) != numAa:
-                        raise ValueError(f"Error in {entry_id}: got {len(sequence)} aa, expected {numAa}")
+                        raise ValueError(f"Error in {entry_id}: got {len(sequence)} aa, expected {numAa} aa")
 
                     posCount = sum(sequence.count(aa) for aa in "KRH")
                     negCount = sum(sequence.count(aa) for aa in "DE")
@@ -156,21 +165,26 @@ def mostpositivenorm(filenamein: str, filenameout: str, amount: int = 1000) -> N
         raise FileNotFoundError(f"Input file not found: {filenamein}") from err
 
 
-    #sorts the ids by charge in descending order 
-    sortedIDS = sorted(masterdict.keys(), key=lambda k: (masterdict[k][0]/masterdict[k][2]), reverse=True)
+    #sorts the ids by net charge by mw (descending and ascending order respectively)
+    if negative:
+        sortedIDS = sorted(masterdict.keys(), key=lambda k: (masterdict[k][0]/masterdict[k][2]))
+    else:
+        sortedIDS = sorted(masterdict.keys(), key=lambda k: (masterdict[k][0]/masterdict[k][2]), reverse=True)
 
     if len(sortedIDS) < amount:
-        print("There are less entries than the amount input - writing all sequences")
+        print("Non-fatal error in the amount: There are less entries than the amount input - writing all sequences")
 
     with open(filenameout, "w") as outfile:
         for i in range(amount):
+            #gets the id and writes the header in the right format
             desiredID = sortedIDS[i]
             outfile.write(f">{desiredID}\tMW:{masterdict[desiredID][2]}\tCharge:{masterdict[desiredID][0]}\n")
 
+            #writes sequence in the right format
             sequence = masterdict[desiredID][1]
             while sequence != "":
                 outfile.write(sequence[:60] + "\n")                 
                 sequence = sequence[60:]   
             outfile.write("\n")     
 
-mostpositivenorm("uniprot_sprot.dat", "postestnorm.txt")
+#sortbychargenorm("uniprot_sprot.dat", "postest4.txt", 100, True)
