@@ -99,7 +99,6 @@ def multiregions(filenamein: str, filenameout: str, species: str)-> None:
                     outfile.write("\n")                   
                     #resets for next sequence
                     sequence = str()
-                    skip = False
 
                 #if we're in the middle of the desired cc lines and we're not skipping
                 elif inCC and not skip:
