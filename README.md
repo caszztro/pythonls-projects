@@ -1,0 +1,87 @@
+# Life Science Python Projects
+
+Repository for all optional projects from the `Python Programming for Life Science`course from DTU. These are only my resolutions and they were done as a way to prepare for the exam.
+
+Beyond solving the projects, I aimed to add more functionalities to each project, with some still to be implemented. All changes are documented below.
+
+All project ideas can be found [here](https://teaching.healthtech.dtu.dk/22118/index.php/Mini_projects) and all rights go to Peter Wad Sackett, the course responsible.
+
+## Project Descriptions
+
+### Project 1 - [Score sequence data with a PSSM](score.py)
+
+Converts a TRANSFAC position frequency matrix into a log-likelihood Position Specific Scoring Matrix (PSSM) and scans DNA FASTA sequences to report motif occurrences scoring above a chosen threshold.
+
+#### Inputs and Outputs
+- **Inputs** a DNA FASTA file ([example](https://www.bioinformatics.nl/tools/crab_fasta.html)), a TRANSFAC position frequency matrix (files can be retrieved from [here](https://gene-regulation.com/pub/databases.html), a prior probability for the base "A" and a score threshold.
+- Furthermore, if specified, instead of writing the PSSM matrix, the TRANSFAC matrix is transformed into a pseudo-count matrix or a normalized pseudo-count matrix.
+
+- **Outputs** a file specifying the positions for each sequence where the sliding-window scores are above the threshold.
+
+#### Additional functionalities
+- Specification of type of matrix returned.
+
+### Project 2 - [Human genes with activities in more than one region of the cell](regions.py)
+
+Finds genes of a specified species in a multi-entry UNIPROT file which are experimentally proven to be targeted in more than one cellular region.
+
+#### Inputs and Outputs
+- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/) and desired species.
+- **Outputs** a FASTA file with the ID and sequence of all genes that fit the specifications.
+
+#### Additional functionalities
+- Specification of desired species (not limited to `Homo sapiens`).
+
+### Project 3 - Heuristic methods for fair sharing
+
+To be completed.
+
+### Project 4 - [Find the mature part of human genes with a signal peptide](signalproteins.py)
+
+Finds genes of a specified species in a multi-entry UNIPROT file with a signal peptide (and a propeptide, if applicable).
+
+#### Inputs and Outputs
+- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/) and desired species.
+- **Outputs** a FASTA file with the ID and sequence of all genes that fit the specifications.
+
+#### Additional functionalities
+- Specification of desired species (not limited to `Homo sapiens`).
+
+### Project 5 - [Find short virus genes with disulfid bridges](disulfid.py)
+
+Finds genes of a specified domain and length, in a multi-entry UNIPROT file, that contain intrachain disulfid bridges.
+
+#### Inputs and Outputs
+- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/), desired domain (e.g., `Viruses` or `Archaea`).
+- Furthermore, minimum and maximum gene length can also be specified.
+
+- **Outputs** a FASTA file with the ID, gene length, and sequence of all genes that fit the specifications.
+
+#### Additional functionalities
+- Specification of desired domain (not limited to `Viruses`).
+- Specification of desired gene length (not limited to maximum of 150 amino acids).
+
+### Project 6 - Fun with biology - find english words
+
+To be completed.
+
+### Project 7 - Spider toxins
+
+To be completed.
+
+### Project 8 - [Positive proteins](sortbycharge.py)
+
+Ranks the top $N$ sequences in a multi-entry UNIPROT file by `net charge` or by `net charge per molecular weight` at pH 7.
+
+#### Inputs and Outputs
+- **Inputs** UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/), amount of entries to save and whether the list should be ordered by negative charge instead.
+- **Outputs** a FASTA file with the ID, charge, and sequence of all sequences that fit the specification.
+- Furthermore, molecular weight is also represented in the output if it's ranked by `net charge per molecular weight`
+
+#### Additional functionalities
+- Choice between rank by negative or positive charge.
+- Specification of amount of sequences to output.
+
+### Project 9 - Shortest path in a graph
+
+To be completed.
