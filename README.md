@@ -26,7 +26,7 @@ Converts a TRANSFAC position frequency matrix into a log-likelihood Position Spe
 Finds genes of a specified species in a multi-entry UNIPROT file which are experimentally proven to be targeted in more than one cellular region.
 
 #### Inputs and Outputs
-- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/) and desired species.
+- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/)) and desired species.
 - **Outputs** a FASTA file with the ID and sequence of all genes that fit the specifications.
 
 #### Additional functionalities
@@ -41,7 +41,7 @@ To be completed.
 Finds genes of a specified species in a multi-entry UNIPROT file with a signal peptide (and a propeptide, if applicable).
 
 #### Inputs and Outputs
-- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/) and desired species.
+- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/)) and desired species.
 - **Outputs** a FASTA file with the ID and sequence of all genes that fit the specifications.
 
 #### Additional functionalities
@@ -52,7 +52,7 @@ Finds genes of a specified species in a multi-entry UNIPROT file with a signal p
 Finds genes of a specified domain and length, in a multi-entry UNIPROT file, that contain intrachain disulfid bridges.
 
 #### Inputs and Outputs
-- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/), desired domain (e.g., `Viruses` or `Archaea`).
+- **Inputs** a UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/)), desired domain (e.g., `Viruses` or `Archaea`).
 - Furthermore, minimum and maximum gene length can also be specified.
 
 - **Outputs** a FASTA file with the ID, gene length, and sequence of all genes that fit the specifications.
@@ -74,7 +74,7 @@ To be completed.
 Ranks the top $N$ sequences in a multi-entry UNIPROT file by `net charge` or by `net charge per molecular weight` at pH 7.
 
 #### Inputs and Outputs
-- **Inputs** UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/), amount of entries to save and whether the list should be ordered by negative charge instead.
+- **Inputs** UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/)), amount of entries to save and whether the list should be ordered by negative charge instead.
 - **Outputs** a FASTA file with the ID, charge, and sequence of all sequences that fit the specification.
 - Furthermore, molecular weight is also represented in the output if it's ranked by `net charge per molecular weight`
 
