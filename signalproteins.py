@@ -3,9 +3,19 @@
 #LIBRARIES -> the goal is to use only these
 import re #, math, sys, os
 
-
 def signalproteins(filenamein: str, filenameout: str, species: str) -> None:
+    """Extract mature sequences for signal-bearing entries of a target species to FASTA.
 
+    Args:
+        filenamein: Path to the input UniProt flat file.
+        filenameout: Path to the output FASTA file to write.
+        species: Species name or regex pattern to match against ``OS`` lines.
+
+    Raises:
+        FileNotFoundError: If ``filenamein`` cannot be found.
+        ValueError: If an ``ID`` line is malformed or a parsed sequence length
+            does not match the expected amino acid count on its ``SQ`` line.
+    """
     try:
         with open(filenamein, "r") as infile, open(filenameout, "w") as outfile:
 
@@ -32,13 +42,29 @@ def signalproteins(filenamein: str, filenameout: str, species: str) -> None:
                     if re.search(species, line):
                         #if it's our species
                         correctSpecies = True  
+
                 #if we have a signal peptide
-                elif line.startswith("FT") and correctSpecies and re.search("SIGNAL", line):
-                    signal = True
+                elif line.startswith(f"FT   SIGNAL") and correctSpecies :
+                    vals = line.split()
+                    #we need to ensure it doesn't break (if we have a valid end)
+                    if len(vals) > 4:
+                        cleanedVal = vals[3].lstrip("<>?")
+                        #might be an empty str
+                        if cleanedVal.isdigit():
+                            signalEnd = int(cleanedVal)
+                            signal = True
+
 
                 #if there's a propeptide and there's a signal peptide before
-                elif line.startswith("FT") and re.search("PROPEP", line) and signal and correctSpecies:
-                    propeptide = True
+                elif line.startswith("FT   PROPEP") and signal and correctSpecies:
+                    vals = line.split()
+                    #we need to ensure it doesn't break (if we have a valid end)
+                    if len(vals) > 4:
+                        cleanedVal = vals[3].lstrip("<>?")
+                        #might be an empty str
+                        if cleanedVal.isdigit():
+                            propEnd = int(cleanedVal)
+                            propeptide = True
 
                 #if we reach the sequence part and there's at least a signal peptide or a propeptide
                 elif line.startswith("SQ ") and signal and correctSpecies:
@@ -56,11 +82,15 @@ def signalproteins(filenamein: str, filenameout: str, species: str) -> None:
                         outfile.close()
                         raise ValueError(f"Error in {entry_id}: got {len(sequence)} aa, expected {numAa} aa")
 
-                    #we remove the first peptide (signal)
-                    sequence = sequence[1:]
+
+                    #removing the relevant parts from the sequence
+
+                    #if we have a propeptide 
                     if propeptide:
-                        #if there's also a propeptide, we also remove it
-                        sequence = sequence[1:]
+                        sequence = sequence[propEnd:]
+                    #if we only have the signal peptide
+                    else:
+                        sequence = sequence[signalEnd:]
 
                     outfile.write(f">{entry_id}\n")
                     #writing in chunks of 60 bases
@@ -80,4 +110,4 @@ def signalproteins(filenamein: str, filenameout: str, species: str) -> None:
         raise FileNotFoundError(f"Error in filename: Input file not found: {filenamein}") from err
 
 
-signalproteins("uniprot_sprot.dat", "testsignal.txt", "Homo sapiens")
+#signalproteins("uniprot_sprot.dat", "testsignal2.txt", "Homo sapiens")
