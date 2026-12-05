@@ -96,6 +96,3 @@ def dissulfidefinder(filenamein: str, filenameout: str, domain: str, maxlength: 
 
     except FileNotFoundError as err:
         raise FileNotFoundError(f"Error in filename: Input file not found: {filenamein}") from err
-
-
-#dissulfidefinder("uniprot_sprot.dat", "distest2.fsa", "Viruses")

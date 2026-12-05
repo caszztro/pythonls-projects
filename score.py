@@ -53,13 +53,13 @@ def matrixparsing(filename: str) -> dict:
 
     return matrix
 
-def logmatrix(matrix: dict, prior: float, pseudo: bool = False, normalized: bool = False) -> None:
+def logmatrix(matrix: dict, prior: float = 0.25, pseudo: bool = False, normalized: bool = False) -> None:
     """Construct a log matrix from a position count matrix in place.
 
     Args:
         matrix: Dictionary mapping positions to base count lists (A, C, G, T).
         prior: Pseudocount prior for base 'A' as a float strictly between 0
-            and 0.5.
+            and 0.5. Defaults to 0.25.
         pseudo: If True, stop after adding pseudocounts without normalizing
             or taking logs.
         normalized: If True, stop after normalizing rows without taking logs.
@@ -195,9 +195,9 @@ def seqlikelihood(matrix: dict, sequence: str, threshold: float) -> dict:
 
 def filelikelihood(matrixfilename: str, 
                    sequencefilename: str, 
-                   filenameout: str, 
-                   prior: float, 
+                   filenameout: str,  
                    threshold: float, 
+                   prior: float = 0.25,
                    pseudo: bool = False, 
                    normalized : bool = False,
                 ) -> None:
@@ -244,5 +244,3 @@ def filelikelihood(matrixfilename: str,
             outfile.write(f"{window}: {likely[window]}\n")
 
     outfile.close()
-
-#filelikelihood("transfac_M00302.txt", "transfac.fsa", "test.txt", 0.31, 0.1)

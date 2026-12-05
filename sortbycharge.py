@@ -186,5 +186,3 @@ def sortbychargenorm(filenamein: str, filenameout: str, amount: int = 1000, nega
                 outfile.write(sequence[:60] + "\n")                 
                 sequence = sequence[60:]   
             outfile.write("\n")     
-
-#sortbychargenorm("uniprot_sprot.dat", "postest4.txt", 100, True)

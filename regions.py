@@ -145,5 +145,3 @@ def multiregions(filenamein: str, filenameout: str, species: str)-> None:
                 
     except FileNotFoundError as err:
         raise FileNotFoundError(f"Input file not found: {filenamein}") from err
-
-multiregions("uniprot_sprot.dat", "megatest3.txt", "Homo sapiens")

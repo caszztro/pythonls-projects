@@ -108,6 +108,3 @@ def signalproteins(filenamein: str, filenameout: str, species: str) -> None:
     
     except FileNotFoundError as err:
         raise FileNotFoundError(f"Error in filename: Input file not found: {filenamein}") from err
-
-
-#signalproteins("uniprot_sprot.dat", "testsignal2.txt", "Homo sapiens")
