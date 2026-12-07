@@ -40,13 +40,14 @@ def fastaread(filename: str) -> tuple[list, list]:
 
     return headers, sequences
 
-def wordlooking(fastafile: str, wordfile: str, filenameout: str, minLen: int = 3, maxLen: int = 10) -> None:
+def wordlooking(fastafile: str, wordfile: str, filenameout: str, threshold: int = 5, minLen: int = 3, maxLen: int = 10) -> None:
     """Search FASTA protein sequences for words and write matching entries to a file.
 
     Args:
         fastafile: Path to the input FASTA file containing protein sequences.
         wordfile: Path to the cleaned word list file (one word per line).
         filenameout: Path to the output file where matching entries are written.
+        threshold: Minimum amount of total letters in a sequence for it to be considered
         minLen: Minimum length of the words to look for. Defaults to 3.
         maxLen: Minimum length of the words to look for. Defaults to 4.
     
@@ -91,7 +92,7 @@ def wordlooking(fastafile: str, wordfile: str, filenameout: str, minLen: int = 3
             for w in foundWords:
                 totalLetters += len(w)
 
-            if totalLetters >= 5:
+            if totalLetters >= threshold:
                 outfile.write(f"{headers[i]}\t" + ", ".join(foundWords) + "\n")
 
                 # writing sequence
