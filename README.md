@@ -32,9 +32,22 @@ Finds genes of a specified species in a multi-entry UNIPROT file which are exper
 #### Additional functionalities
 - Specification of desired species (not limited to `Homo sapiens`).
 
-### Project 3 - Heuristic methods for fair sharing
+### Project 3 - [Heuristic methods for fair sharing](heuristicmethods.py)
 
-To be completed.
+Distributes items to a number of consumers considering 5 different methods (Random Assignment, Round Robin, Max-Min Round Robin, Reverse Round Robin and Least Load). 
+
+Unlike the other projects, the input file is also generated here.
+
+#### Inputs and Outputs - First File (Input)
+- **Inputs** the number of consumers, number of items, and the minimum and maximum values for the items.
+- **Outputs** a text file with the number of consumers and list of items with values in the range specified.
+
+#### Inputs and Outputs - Second File (Output)
+- **Inputs** the file generated beforehand.
+- **Outputs** a text file with table summaries of the heuristic methods applied to the list of items.
+
+#### Additional functionalities
+- Specification of the range of values and respective difference in each method in the header.
 
 ### Project 4 - [Find the mature part of human genes with a signal peptide](signalproteins.py)
 
