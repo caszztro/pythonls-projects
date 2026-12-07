@@ -44,8 +44,6 @@ def filegenerator(filenameout: str, consumers: int, numItems: int, minVal: float
             #limiting to 1 decimal point
             outfile.write(f"{item:.1f}\n")
 
-filegenerator("heurtestinput2.txt", 5, 100, 20, 60)
-
 def methodwriting(header: str, methodDict: dict, filenameout: str, items: int, mode: str = "w") -> None:
     """Writes the summary table of a heuristic method.
 
@@ -282,9 +280,6 @@ def heuristicmethods(filenamein: str, filenameout: str):
         methodwriting("Method: Min-Max Round Robin", minmaxDict, filenameout, items=len(items), mode = "a")
         methodwriting("Method: Reverse Round Robin", reverseDict, filenameout, items=len(items), mode = "a")
         methodwriting("Method: Least Load", leastDict, filenameout, items=len(items), mode = "a")
-
-
-heuristicmethods("heurtestinput2.txt", "heurtestoutput.txt")
 
         
         
