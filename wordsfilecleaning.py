@@ -101,5 +101,3 @@ def uniprottofasta(filenamein: str, filenameout: str) -> None:
 
     except FileNotFoundError as err:
         raise FileNotFoundError(f"Input file not found: {filenamein}") from err      
-
-uniprottofasta("uniprot_sprot.dat", "uniprot.fsa")
