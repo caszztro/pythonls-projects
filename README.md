@@ -74,9 +74,27 @@ Finds genes of a specified domain and length, in a multi-entry UNIPROT file, tha
 - Specification of desired domain (not limited to `Viruses`).
 - Specification of desired gene length (not limited to maximum of 150 amino acids).
 
-### Project 6 - Fun with biology - find english words
+### Project 6 - [Fun with biology - find english words](englishwords.py)
 
-To be completed.
+Finds words present in the sequences in a FASTA file.
+
+This project also consists of two files: one made for [preparing the word file and converting UNIPROT files to FASTA](wordsfilecleaning.py) and other for [finding said words in the sequences](englishwords.py).
+
+#### Inputs and Outputs - Word File 
+- **Inputs** text file with one word per line, minimum and maximum length for the words.
+- **Outputs** a clean text file with words with specified lengths and without specific characters.
+
+#### Inputs and Outputs - FASTA File 
+- **Inputs** UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/)).
+- **Outputs** a FASTA file with the ID and sequences of all entries.
+
+#### Inputs and Outputs - Final File 
+- **Inputs** a FASTA file, a word file, a threshold for the minimum total amount of letters for a sequence to be considered, and minimum and maximum length for the words.
+- **Outputs** a FASTA file with the ID, found words and sequences of all entries that apply.
+
+#### Additional functionalities
+- Specification of minimum and maximum length for the words.
+- Specification of threshold for total amount of letters needed.
 
 ### Project 7 - Spider toxins
 
