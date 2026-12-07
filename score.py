@@ -180,7 +180,7 @@ def seqlikelihood(matrix: dict, sequence: str, threshold: float) -> dict:
         #sliding window 
         windowscore = 0
         for position, j in zip(matrix.keys(), range(s, s + len(matrix))):
-            if sequence[j] not in bases:
+            if sequence[j].upper() not in bases:
                 raise ValueError("Error in the file: Unknown base has been found.")
 
             windowscore += matrix[position][bases[sequence[j]]]

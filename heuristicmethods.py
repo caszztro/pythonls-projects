@@ -285,18 +285,3 @@ def heuristicmethods(filenamein: str, filenameout: str):
     methodwriting("Method: Min-Max Round Robin", minmaxDict, filenameout, items=len(items), mode = "a")
     methodwriting("Method: Reverse Round Robin", reverseDict, filenameout, items=len(items), mode = "a")
     methodwriting("Method: Least Load", leastDict, filenameout, items=len(items), mode = "a")
-
-        
-        
-
-        
-
-
-
-
-
-
-
-    
-
-
