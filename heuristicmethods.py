@@ -131,10 +131,11 @@ def heuristicmethods(filenamein: str, filenameout: str):
                     try:
                         consumers = int(vals[1])
                     except ValueError as err:
-                        raise ValueError("Error in file: Fileis not of the correct format or has been corrupted." \
+                        raise ValueError("Error in file: File is not of the correct format or has been corrupted." \
                         "Please ensure the number of consumers is a positive integer.")
                 else:
                     try:
+                        #gets all values from items
                         items.append(float(line.strip()))
                     except ValueError as err:
                         raise ValueError("Error in file: File is not of the correct format or has been corrupted" \
@@ -147,10 +148,12 @@ def heuristicmethods(filenamein: str, filenameout: str):
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     consumList = list()
 
+    #if there's less than 26 consumers, they all can be represented by 1 letter
     if consumers <= len(alphabet):
         for i in range(consumers):
             consumList.append(alphabet[i])
 
+    #if not, first 26 are 1 letter and 2 letters after (AA, AB, AC...)
     else:
         for i in range(len(alphabet)):
             consumList.append(alphabet[i])
@@ -181,9 +184,10 @@ def heuristicmethods(filenamein: str, filenameout: str):
     #ROUND ROBIN
 
     robinDict = {key: [0] for key in consumList}
+    #shuffles a random order for picking
     pickingOrder = consumList.copy()
     random.shuffle(pickingOrder)
-    #we want from biggest to smallest
+    #we want from biggest to smallest - will be used for all methods onward
     sortedItems = sorted(items, reverse=True)
 
     i = 0
@@ -193,6 +197,7 @@ def heuristicmethods(filenamein: str, filenameout: str):
         robinDict[chosen].append(item)
 
         i += 1
+        #all have chosen, so restarts
         if i == len(pickingOrder):
             i = 0
 
@@ -206,6 +211,7 @@ def heuristicmethods(filenamein: str, filenameout: str):
     roundNum = 0
 
     while left <= right:
+        #bool to know when we pick the largest or the smallest
         pickingLargest = (roundNum % 2 == 0)
 
         for consumer in pickingOrder:
@@ -228,6 +234,7 @@ def heuristicmethods(filenamein: str, filenameout: str):
     reverseDict = {key: [0] for key in consumList}
     pickingOrder = consumList.copy()
     random.shuffle(pickingOrder)
+    #we have both a shuffled order and also a reverse of that shuffled order
     reverseOrder = list(reversed(pickingOrder))
     reversing = False
 
@@ -268,18 +275,16 @@ def heuristicmethods(filenamein: str, filenameout: str):
         #adds the item to the list and to the sum
         leastDict[minPos][0] += item
         leastDict[minPos].append(item)
+        #now that is the "minimum value" (technically isn't obviously)
         minVal = leastDict[minPos][0]
-
 
     #outfile writing
 
-    with open(filenameout, "w") as outfile:
-
-        methodwriting("Method: Random Assignment", randomDict, filenameout, items=len(items))
-        methodwriting("Method: Round Robin", robinDict, filenameout, items=len(items), mode = "a")
-        methodwriting("Method: Min-Max Round Robin", minmaxDict, filenameout, items=len(items), mode = "a")
-        methodwriting("Method: Reverse Round Robin", reverseDict, filenameout, items=len(items), mode = "a")
-        methodwriting("Method: Least Load", leastDict, filenameout, items=len(items), mode = "a")
+    methodwriting("Method: Random Assignment", randomDict, filenameout, items=len(items))
+    methodwriting("Method: Round Robin", robinDict, filenameout, items=len(items), mode = "a")
+    methodwriting("Method: Min-Max Round Robin", minmaxDict, filenameout, items=len(items), mode = "a")
+    methodwriting("Method: Reverse Round Robin", reverseDict, filenameout, items=len(items), mode = "a")
+    methodwriting("Method: Least Load", leastDict, filenameout, items=len(items), mode = "a")
 
         
         
