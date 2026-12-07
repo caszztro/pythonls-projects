@@ -115,27 +115,28 @@ def fastaread(filename: str) -> tuple[list, list]:
         List of all headers and list of all sequences
 
     Raises:
+        FileNotFoundError: If ``filename`` cannot be found.
         ValueError: If the length of the sequence and header lists don't match.
     """
     headers = []
     sequences = []
 
-    # Open the file
-    infile = open(filename, 'r')
+    try:
+        with open(filename, "r") as infile:
+            for line in infile:    
+                if line.startswith('>'):
+                    headers.append(line.rstrip())
+                    sequences.append('')
 
-    for line in infile:    
-        if line.startswith('>'):
-            headers.append(line.rstrip())
-            sequences.append('')
+                elif len(sequences) == 0:
+                    continue        # ignore leading non header in file
 
-        elif len(sequences) == 0:
-            continue        # ignore leading non header in file
+                else:
+                    sequences[-1] += ''.join(line.split())
 
-        else:
-            sequences[-1] += ''.join(line.split())
-
-    infile.close()
-
+    except FileNotFoundError as err:
+        raise FileNotFoundError(f"Input file not found: {filename}") from err    
+    
     if len(headers) != len(sequences):
         raise ValueError("Error in the file: Number of headers and sequences don't match")
 
