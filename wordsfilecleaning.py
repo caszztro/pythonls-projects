@@ -49,7 +49,17 @@ def cleanwordfile(filenamein: str, filenameout: str, minVal : int = 3, maxVal: i
         raise FileNotFoundError(f"Input file not found: {filenamein}") from err      
 
 def uniprottofasta(filenamein: str, filenameout: str) -> None:
+    """Converts a UNIPROT file into a plain ID/sequence FASTA file.
 
+    Args:
+        filenamein: Path to the input UniProt file.
+        filenameout: Path to the output FASTA file to write.
+
+    Raises:
+        FileNotFoundError: If ``filenamein`` cannot be found.
+        ValueError: If an entry lacks a valid ``ID`` token or its parsed sequence
+            length does not match the count declared on the ``SQ`` line.
+    """
     try:
         with open(filenamein, "r") as infile, open(filenameout, "w") as outfile:
 
