@@ -96,9 +96,16 @@ This project also consists of two files: one made for [preparing the word file a
 - Specification of minimum and maximum length for the words.
 - Specification of threshold for total amount of letters needed.
 
-### Project 7 - Spider toxins
+### Project 7 - [Spider toxins](toxinfinder.py)
 
-To be completed.
+Finds all taxon-specific toxins in uniprot and outputs them in a FASTA file.
+
+#### Inputs and Outputs
+- **Inputs** UNIPROT file (files can be retrieved from [here](https://www.uniprot.org/)) and desired taxon (e.g., `Araneae`)
+- **Outputs** a FASTA file with the ID and sequence of all entries that are classified as toxins according to the project.
+
+#### Additional functionalities
+- Specification of desired taxon (not limited to `Araneae`)
 
 ### Project 8 - [Positive proteins](sortbycharge.py)
 
@@ -116,3 +123,7 @@ Ranks the top $N$ sequences in a multi-entry UNIPROT file by `net charge` or by 
 ### Project 9 - Shortest path in a graph
 
 To be completed.
+
+### AI Usage 
+
+GenAI was only used to give feedback in already written code and to generate docstrings for the functions.
