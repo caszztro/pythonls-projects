@@ -75,7 +75,7 @@ def uniprottofasta(filenamein: str, filenameout: str) -> None:
                     else:
                         raise ValueError("Error in file: There is at least one entry without valid ID")
 
-                #if we reach the sequence part and we don't want to skip
+                #if we reach the sequence part
                 elif line.startswith("SQ "):
                     inSeq = True
                     #gets the expected number of aminoacids
