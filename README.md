@@ -123,3 +123,7 @@ Ranks the top $N$ sequences in a multi-entry UNIPROT file by `net charge` or by 
 ### Project 9 - Shortest path in a graph
 
 To be completed.
+
+### AI Usage 
+
+GenAI was only used to give feedback in already written code and to generate docstrings for the functions.
