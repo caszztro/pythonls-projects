@@ -3,7 +3,7 @@
 #LIBRARIES -> the goal is to use only these
 import re #, math, sys, os
 
-def dissulfidefinder(filenamein: str, filenameout: str, domain: str, maxlength: int = 150, minlength: int = 1) -> None:
+def disulfidefinder(filenamein: str, filenameout: str, domain: str, maxlength: int = 150, minlength: int = 1) -> None:
     """Filter UniProt entries by taxonomic domain and intrachain disulfide bridges to FASTA.
 
     Args:

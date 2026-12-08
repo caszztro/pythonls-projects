@@ -3,4 +3,5 @@
 *.fsa
 *.ppt
 *ipynb
+*.lst
 data/

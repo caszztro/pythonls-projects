@@ -71,7 +71,7 @@ def logmatrix(matrix: dict, prior: float = 0.25, pseudo: bool = False, normalize
         raise ValueError(f"Error in the prior {prior}: The prior must be between 0 and 0.5 (not included)")
 
     #for A C G T
-    priorlist = [prior, prior, 0.5 - prior, 0.5 - prior]
+    priorlist = [prior, 0.5 - prior, 0.5 - prior, prior]
 
     rowsums = list()
     rowsum = 0
@@ -177,17 +177,19 @@ def seqlikelihood(matrix: dict, sequence: str, threshold: float) -> dict:
     likely = dict()
 
     s = 0
-    for i in range(0, maxpositions):
+    while s < maxpositions:
         #sliding window 
         windowscore = 0
+        substring = ""
         for position, j in zip(matrix.keys(), range(s, s + len(matrix))):
             if sequence[j].upper() not in bases:
                 raise ValueError("Error in the file: Unknown base has been found.")
 
             windowscore += matrix[position][bases[sequence[j]]]
+            substring += sequence[j]
 
         if windowscore > threshold:
-            likely[f"{s+1} - {s+len(matrix)}"] = windowscore
+            likely[f"{s+1} - {s+len(matrix)}"] = [substring, windowscore]
 
         s += 1
 
@@ -242,6 +244,10 @@ def filelikelihood(matrixfilename: str,
         likely = seqlikelihood(matrix, sequences[i], threshold)
         outfile.write(f"{headers[i]}\n")
         for window in likely.keys():
-            outfile.write(f"{window}: {likely[window]}\n")
+            outfile.write(f"{window} ({likely[window][0]}): {likely[window][1]}\n")
+        outfile.write("\n")
 
     outfile.close()
+
+
+filelikelihood("data/transfac_M00302.txt", "data/transfac.fsa", "scoretest.txt", 5, 0.31)
