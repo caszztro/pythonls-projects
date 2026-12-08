@@ -236,5 +236,5 @@ def filelikelihood(matrixfilename: str,
             likely = seqlikelihood(matrix, sequences[i], threshold)
             outfile.write(f"{headers[i]}\n")
             for window in likely.keys():
-                outfile.write(f"{window} ({likely[window][0]}): {likely[window][1]}\n")
+                outfile.write(f"{window} ({likely[window][0]}): {likely[window][1]:.3f}\n")
             outfile.write("\n")
