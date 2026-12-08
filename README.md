@@ -20,6 +20,7 @@ Converts a TRANSFAC position frequency matrix into a log-likelihood Position Spe
 
 #### Additional functionalities
 - Specification of type of matrix returned.
+- Outputs both the positions and their location (e.g., 26 - 37 (CAGAGGCAAAGG): 5.906)
 
 ### Project 2 - [Human genes with activities in more than one region of the cell](regions.py)
 
