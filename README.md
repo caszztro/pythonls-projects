@@ -120,9 +120,16 @@ Ranks the top $N$ sequences in a multi-entry UNIPROT file by `net charge` or by 
 - Choice between rank by negative or positive charge.
 - Specification of amount of sequences to output.
 
-### Project 9 - Shortest path in a graph
+### Project 9 - [Shortest path in a graph](shortestpath.py)
 
-To be completed.
+Finds the shortest path in graph. 
+
+#### Inputs and Outputs
+- **Inputs** a file with information about nodes and weights, a source and a target node.
+- **Outputs**, if applicable, the shortest path between the nodes and its weight.
+
+#### Additional functionalities
+- Utilised Bellman-Ford algorithm so non-positive weights can also be used.
 
 ### AI Usage 
 
