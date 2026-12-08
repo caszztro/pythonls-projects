@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
 
 #LIBRARIES -> the goal is to use only these
-import sys, math #, re, os
-
-#what to improve:
-#besides writing the location of the sliding window, also write the sequence (e.g: 10 - 21 (ATGGCGCTAGAC): 5.91975107932112)
-#fix OS errors (filenotfound) -> use with (...) as
-
+import math #, re, os, sys
 
 def matrixparsing(filename: str) -> dict:
     """Computation of position matrix from a TRANSFAC file.
@@ -19,34 +14,32 @@ def matrixparsing(filename: str) -> dict:
         positions in the matrix
 
     Raises:
+        FileNotFoundError: If ``filename`` cannot be found. 
         ValueError: If file is not TRANSFAC or has been corrupted.
     """
+
     try:
-        infile = open(filename, "r")
-
-    except FileNotFoundError:
-        print("Error in file: There is at least one entry without valid ID")
-        sys.exit(1)
-
-    #setting the vars
-    inMatrix = False
-    matrix = dict()
-    i = 0
-
-    for line in infile:
-        #starting line
-        if line.startswith("PO"):
-            inMatrix = True
-        #ending line
-        elif line.startswith("XX"):
+        with open(filename, "r") as infile:
+            #setting the vars
             inMatrix = False
-        elif inMatrix:
-            vals = line.strip().split()
-            #adds only the numbers in float format
-            matrix[i] = [int(val) for val in vals[1:5] if val.strip() != ""]
-            i += 1
+            matrix = dict()
+            i = 0
 
-    infile.close()
+            for line in infile:
+                #starting line
+                if line.startswith("PO"):
+                    inMatrix = True
+                #ending line
+                elif line.startswith("XX"):
+                    inMatrix = False
+                elif inMatrix:
+                    vals = line.strip().split()
+                    #adds only the numbers in float format
+                    matrix[i] = [int(val) for val in vals[1:5] if val.strip() != ""]
+                    i += 1
+
+    except FileNotFoundError as err:
+        raise FileNotFoundError(f"Error in filename: Input file not found: {filename}") from err
 
     if len(matrix) == 0:
         raise ValueError("Error in the file: Not a TRANSFAC file or has been corrupted.")
@@ -230,24 +223,18 @@ def filelikelihood(matrixfilename: str,
     matrix = matrixparsing(matrixfilename)
     logmatrix(matrix, prior=prior, pseudo=pseudo, normalized=normalized)
 
-    outfile = open(filenameout, "w")
+    with open(filenameout, "w") as outfile:
 
-    if pseudo or normalized:
-        outfile.write("A    C   G   T\n")
-        for position in matrix.values():
-            line = "\t".join(str(val) for val in position)
-            outfile.write(f"{line}\n")
-        outfile.close()
-        return    
+        if pseudo or normalized:
+            outfile.write("A    C   G   T\n")
+            for position in matrix.values():
+                line = "\t".join(str(val) for val in position)
+                outfile.write(f"{line}\n")
+            return    
 
-    for i in range(len(sequences)):
-        likely = seqlikelihood(matrix, sequences[i], threshold)
-        outfile.write(f"{headers[i]}\n")
-        for window in likely.keys():
-            outfile.write(f"{window} ({likely[window][0]}): {likely[window][1]}\n")
-        outfile.write("\n")
-
-    outfile.close()
-
-
-filelikelihood("data/transfac_M00302.txt", "data/transfac.fsa", "scoretest.txt", 5, 0.31)
+        for i in range(len(sequences)):
+            likely = seqlikelihood(matrix, sequences[i], threshold)
+            outfile.write(f"{headers[i]}\n")
+            for window in likely.keys():
+                outfile.write(f"{window} ({likely[window][0]}): {likely[window][1]}\n")
+            outfile.write("\n")
